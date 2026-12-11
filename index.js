@@ -15,8 +15,10 @@ const routes = require("./router");
 // 11 import connection
 require("./connection");
 
-// Ensure uploads directory exists
-const uploadDir = path.join(__dirname, "uploads");
+// Ensure uploads directory exists (use /tmp on Vercel serverless)
+const uploadDir = process.env.VERCEL
+    ? path.join("/tmp", "uploads")
+    : path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -52,7 +54,11 @@ loanServer.use((err, req, res, next) => {
 // 3. set port
 const PORT = process.env.PORT || 5000;
 
-// 4. tell server to listen the port
-loanServer.listen(PORT, () => {
-    console.log(`Server Running Successfully at port Number : ${PORT}`);
-});
+// 4. tell server to listen the port (skip on Vercel serverless)
+if (!process.env.VERCEL) {
+    loanServer.listen(PORT, () => {
+        console.log(`Server Running Successfully at port Number : ${PORT}`);
+    });
+}
+
+module.exports = loanServer;
